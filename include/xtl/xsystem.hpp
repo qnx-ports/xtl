@@ -13,6 +13,11 @@
 #if defined(__linux__)
 #  include <unistd.h>
 #endif
+
+#if defined(__QNX__)
+#  include <fcntl.h>
+#  include <unistd.h>
+#endif
 #if defined(_WIN32)
 #  if defined(NOMINMAX)
 #    include <windows.h>
@@ -64,6 +69,20 @@ namespace xtl
         {
             // failed to determine run path
         }
+#elif defined(__QNX__)
+        int fd = open("/proc/self/exefile", O_RDONLY);
+        if (fd != -1) {
+            ssize_t len = read(fd, buffer, sizeof(buffer) - 1);
+            if (len > 0) {
+                buffer[len] = '\0';
+                path = buffer;
+            }
+            close(fd);
+        }
+        if (path.empty()) {
+            // failed to determine run path
+        }
+
 #elif defined (_WIN32)
     #if defined(UNICODE)
         if (GetModuleFileNameW(nullptr, buffer, sizeof(buffer)) != 0)
